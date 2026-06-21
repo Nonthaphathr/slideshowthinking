@@ -377,6 +377,16 @@
       </div>
 
       <div class="custom-list" id="customList"></div>
+
+      <hr class="settings-divider">
+
+      <p class="settings-section-title">สำรองข้อมูลการตั้งค่า</p>
+      <p class="settings-hint">ข้อมูลทั้งหมด (โลโก้ ภาพต้อนรับ และสไลด์ที่เพิ่มเอง) จะถูกบันทึกบน local storage ของเบราว์เซอร์โดยอัตโนมัติ ใช้ได้จริงเมื่อเปิดไฟล์นี้ตรงๆ ในเบราว์เซอร์ของคุณ (ไม่ใช่หน้าพรีวิวในแชท) — ดาวน์โหลดไฟล์สำรองไว้เผื่อย้ายไปใช้เครื่อง/เบราว์เซอร์อื่น หรือกันข้อมูลหายกรณีล้างแคช</p>
+      <div class="settings-row" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="file-btn" id="exportSettingsBtn" type="button">ดาวน์โหลดไฟล์สำรอง (.json)</button>
+        <label class="file-btn">นำเข้าไฟล์สำรอง<input type="file" id="importSettingsFile" accept="application/json" hidden></label>
+      </div>
+      <p class="settings-hint" id="importStatus"></p>
     </div>
   </div>
 </div>
@@ -581,6 +591,9 @@
   var customAddBefore = document.getElementById('customAddBefore');
   var customAddAfter = document.getElementById('customAddAfter');
   var customList = document.getElementById('customList');
+  var exportSettingsBtn = document.getElementById('exportSettingsBtn');
+  var importSettingsFile = document.getElementById('importSettingsFile');
+  var importStatus = document.getElementById('importStatus');
 
   var PLAY_ICON = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 5l13 7-13 7V5z" fill="currentColor"/></svg>';
   var PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
@@ -750,16 +763,42 @@
 
   var STORAGE_KEY = 'thinkingSchoolSettings_v1';
 
+  function buildSettingsPayload(){
+    return {
+      logoSrc: logoState.src,
+      bannerEnabled: bannerState.enabled,
+      bannerSrc: bannerState.src,
+      bannerDuration: bannerState.duration,
+      deckOrder: DECK_ORDER,
+      customSlides: customSlidesMap
+    };
+  }
+
+  function applySettingsData(data){
+    if(!data || typeof data !== 'object') return;
+    if(data.logoSrc !== undefined){ logoState.src = data.logoSrc || null; }
+    if(data.bannerSrc !== undefined){ bannerState.src = data.bannerSrc || null; }
+    if(typeof data.bannerEnabled === 'boolean'){ bannerState.enabled = data.bannerEnabled; }
+    if(data.bannerDuration){ bannerState.duration = data.bannerDuration; }
+    if(data.customSlides && typeof data.customSlides === 'object'){
+      customSlidesMap = data.customSlides;
+      var maxSeq = 0;
+      Object.keys(customSlidesMap).forEach(function(id){
+        var m = /^custom-(\d+)-/.exec(id);
+        if(m){ maxSeq = Math.max(maxSeq, parseInt(m[1], 10)); }
+      });
+      customSeq = maxSeq;
+    }
+    if(Array.isArray(data.deckOrder) && data.deckOrder.length){
+      DECK_ORDER = data.deckOrder.filter(function(id){
+        return !!BASE_SLIDES_BY_ID[id] || !!customSlidesMap[id];
+      });
+    }
+  }
+
   function saveSettings(){
     try{
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        logoSrc: logoState.src,
-        bannerEnabled: bannerState.enabled,
-        bannerSrc: bannerState.src,
-        bannerDuration: bannerState.duration,
-        deckOrder: DECK_ORDER,
-        customSlides: customSlidesMap
-      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSettingsPayload()));
     }catch(e){
       /* storage unavailable (privacy mode / sandboxed preview) or quota exceeded - settings simply stay in-memory */
     }
@@ -769,28 +808,47 @@
     try{
       var raw = localStorage.getItem(STORAGE_KEY);
       if(!raw) return;
-      var data = JSON.parse(raw);
-      if(data.logoSrc){ logoState.src = data.logoSrc; }
-      if(data.bannerSrc){ bannerState.src = data.bannerSrc; }
-      if(typeof data.bannerEnabled === 'boolean'){ bannerState.enabled = data.bannerEnabled; }
-      if(data.bannerDuration){ bannerState.duration = data.bannerDuration; }
-      if(data.customSlides && typeof data.customSlides === 'object'){
-        customSlidesMap = data.customSlides;
-        var maxSeq = 0;
-        Object.keys(customSlidesMap).forEach(function(id){
-          var m = /^custom-(\d+)-/.exec(id);
-          if(m){ maxSeq = Math.max(maxSeq, parseInt(m[1], 10)); }
-        });
-        customSeq = maxSeq;
-      }
-      if(Array.isArray(data.deckOrder) && data.deckOrder.length){
-        DECK_ORDER = data.deckOrder.filter(function(id){
-          return !!BASE_SLIDES_BY_ID[id] || !!customSlidesMap[id];
-        });
-      }
+      applySettingsData(JSON.parse(raw));
     }catch(e){
       /* corrupted or inaccessible storage - ignore and keep defaults */
     }
+  }
+
+  function exportSettings(){
+    try{
+      var blob = new Blob([JSON.stringify(buildSettingsPayload())], { type:'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'thinking-school-settings.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      if(importStatus){ importStatus.textContent = 'ดาวน์โหลดไฟล์สำรองแล้ว'; }
+    }catch(e){
+      if(importStatus){ importStatus.textContent = 'ไม่สามารถสร้างไฟล์สำรองได้'; }
+    }
+  }
+
+  function importSettingsFromFile(file){
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        var data = JSON.parse(ev.target.result);
+        applySettingsData(data);
+        applyLogo();
+        saveSettings();
+        rebuildSlides();
+        renderImmediate(0);
+        rebuildCustomList();
+        openSettings();
+        if(importStatus){ importStatus.textContent = 'นำเข้าข้อมูลสำเร็จ'; }
+      }catch(e){
+        if(importStatus){ importStatus.textContent = 'ไฟล์สำรองไม่ถูกต้องหรือเสียหาย'; }
+      }
+    };
+    reader.readAsText(file);
   }
 
   // load any saved settings, then build dots / apply logo accordingly
@@ -1025,6 +1083,14 @@
 
   customAddBefore.addEventListener('click', function(){ addCustomSlide('before'); });
   customAddAfter.addEventListener('click', function(){ addCustomSlide('after'); });
+
+  exportSettingsBtn.addEventListener('click', exportSettings);
+  importSettingsFile.addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    importSettingsFromFile(file);
+    importSettingsFile.value = '';
+  });
 
   bannerApply.addEventListener('click', function(){
     var wantsEnable = bannerEnable.checked;
