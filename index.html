@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 เครื่องมือสอนคิด | Thinking School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F3EC;
+    --paper-2:#FBFAF6;
+    --ink:#1C2330;
+    --ink-soft:#5C6573;
+    --accent:#A8753E;
+    --accent-text:#8A5A2A;
+    --accent-soft:#C9A06B;
+    --line:rgba(28,35,48,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, sans-serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;}
+
+  .app{
+    position:relative;
+    width:100vw;height:100vh;
+    display:flex;flex-direction:column;
+    background:var(--paper);
+  }
+  .app:fullscreen, .app:-webkit-full-screen{ background:var(--paper); }
+
+  /* ---------- ambient motion layer ---------- */
+  .ambient{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+  .ambient::before, .ambient::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);opacity:.32;}
+  .ambient::before{width:46vw;height:46vw;background:radial-gradient(circle, var(--accent-soft), transparent 70%);top:-12%;left:-10%;animation:drift1 28s ease-in-out infinite alternate;}
+  .ambient::after{width:40vw;height:40vw;background:radial-gradient(circle, var(--ink-soft), transparent 70%);bottom:-14%;right:-8%;animation:drift2 34s ease-in-out infinite alternate;}
+  @keyframes drift1{0%{transform:translate(0,0)}100%{transform:translate(6vw,8vh)}}
+  @keyframes drift2{0%{transform:translate(0,0)}100%{transform:translate(-5vw,-7vh)}}
+
+  .grain{position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-image:radial-gradient(rgba(28,35,48,0.06) 1px, transparent 1px);
+    background-size:24px 24px; opacity:.45;}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;
+    padding:clamp(18px,3vh,32px) clamp(24px,4vw,64px) 0;}
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand-mark{font-family:'Noto Serif Thai',serif;font-weight:700;font-size:clamp(13px,1.5vh,17px);
+    border:1.4px solid var(--ink);border-radius:50%;width:2.3em;height:2.3em;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .brand-text{font-size:clamp(10.5px,1.2vh,13px);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);font-weight:500;}
+  .brand-text .sep{color:var(--accent-text);margin:0 .35em;}
+  .counter{font-family:'Noto Serif Thai',serif;font-size:clamp(13px,1.6vh,18px);color:var(--ink-soft);letter-spacing:.04em;font-weight:500;}
+
+  .progress-track{position:relative;z-index:2;height:2px;margin:clamp(10px,1.6vh,16px) clamp(24px,4vw,64px) 0;
+    background:var(--line);border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;width:0%;background:var(--accent);}
+
+  /* ---------- slide stage ---------- */
+  .stagewrap{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;
+    padding:clamp(16px,3vh,36px) clamp(24px,5vw,80px);overflow:hidden;}
+  .slide{width:min(1180px,100%);}
+  .slide-inner{display:grid;grid-template-columns:minmax(200px,340px) 1fr;gap:clamp(28px,6vw,76px);align-items:center;}
+  .slide-inner.intro{grid-template-columns:1fr;text-align:center;justify-items:center;max-width:840px;margin:0 auto;}
+  @media (max-width:860px){
+    .slide-inner{grid-template-columns:1fr;text-align:center;justify-items:center;}
+  }
+
+  .icon-stage{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:100%;max-width:300px;margin:0 auto;}
+  .icon-ring{position:absolute;inset:0;border-radius:50%;border:1.4px solid var(--line);}
+  .icon-ring::before{content:"";position:absolute;inset:-1.4px;border-radius:50%;
+    border:1.4px dashed var(--accent-soft);opacity:.55;animation:spin 24s linear infinite;}
+  .icon-ring::after{content:"";position:absolute;inset:-10px;border-radius:50%;
+    border:1px solid var(--accent-soft);opacity:0;animation:ringPulse 4.5s ease-out infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @keyframes ringPulse{
+    0%{transform:scale(.86);opacity:.55;}
+    70%{transform:scale(1.18);opacity:0;}
+    100%{transform:scale(1.18);opacity:0;}
+  }
+  .icon-box{position:relative;width:62%;height:62%;display:flex;align-items:center;justify-content:center;
+    opacity:0;transform:scale(.8);transition:opacity .6s ease, transform .65s cubic-bezier(.22,1.3,.36,1);}
+  .icon-float{width:100%;height:100%;animation:iconFloat 5s ease-in-out infinite;}
+  .icon-box svg{width:100%;height:100%;overflow:visible;}
+  .slide.enter .icon-box{opacity:1;transform:scale(1);}
+  @keyframes iconFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+
+  .text-stage{min-width:0;}
+  .text-stage > *, .intro > *{opacity:0;transform:translateY(14px);
+    transition:opacity .55s ease, transform .55s cubic-bezier(.2,.8,.2,1);}
+  .slide.enter .text-stage > *, .slide.enter .intro > *{opacity:1;transform:translateY(0);}
+  .text-stage .eyebrow, .intro .eyebrow{transition-delay:.04s;}
+  .text-stage .title-th, .intro .title-th{transition-delay:.10s;}
+  .text-stage .title-en, .intro .title-en{transition-delay:.16s;}
+  .text-stage .desc, .intro .desc{transition-delay:.24s;}
+  .text-stage .pill{transition-delay:.32s;}
+
+  .eyebrow{font-size:clamp(12.5px,1.5vh,15px);letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent-text);font-weight:600;margin:0 0 .65em;}
+  .title-th{font-family:'Noto Serif Thai',serif;font-weight:600;font-size:clamp(32px,5.6vh,60px);
+    line-height:1.2;margin:0 0 .18em;color:var(--ink);}
+  .title-th.big{font-size:clamp(42px,7.6vh,84px);}
+  .title-en{font-family:'IBM Plex Sans Thai',sans-serif;font-weight:400;letter-spacing:.09em;
+    text-transform:uppercase;font-size:clamp(13px,1.55vh,16.5px);color:var(--ink-soft);margin:0 0 .9em;}
+  .desc{font-size:clamp(16.5px,2.1vh,21.5px);line-height:1.75;color:var(--ink);max-width:46em;margin:0 0 1.15em;}
+  .desc.center{max-width:42em;}
+  .pill{display:inline-flex;align-items:center;gap:.55em;font-size:clamp(13.5px,1.5vh,16px);font-weight:500;
+    color:var(--ink);background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:.55em 1.2em;}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;
+    animation:dotPulse 2.4s ease-in-out infinite;}
+  @keyframes dotPulse{0%,100%{transform:scale(1);opacity:.75;}50%{transform:scale(1.45);opacity:1;}}
+
+  /* ---------- controls ---------- */
+  .controls{position:relative;z-index:2;display:flex;align-items:center;gap:clamp(14px,2vw,26px);
+    padding:0 clamp(24px,4vw,64px) clamp(20px,3vh,36px);}
+  .dots{flex:1;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;}
+  .dot-btn{width:8px;height:8px;border-radius:50%;background:var(--line);border:none;cursor:pointer;padding:0;
+    transition:background .3s, transform .3s;}
+  .dot-btn:hover{background:var(--accent-soft);}
+  .dot-btn.active{background:var(--accent);transform:scale(1.4);}
+  .ctrl-btn{width:clamp(38px,5vh,50px);height:clamp(38px,5vh,50px);border-radius:50%;
+    border:1.4px solid var(--ink);background:transparent;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+    transition:background .25s, color .25s, transform .2s;}
+  .ctrl-btn:hover{background:var(--ink);color:var(--paper);transform:translateY(-1px);}
+  .ctrl-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  .ctrl-btn svg{width:17px;height:17px;}
+  .right-controls{display:flex;gap:10px;flex-shrink:0;}
+  .topbar-right{display:flex;align-items:center;gap:14px;}
+
+  /* ---------- settings overlay ---------- */
+  .settings-overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    background:rgba(20,24,32,.55);opacity:0;visibility:hidden;transition:opacity .25s ease;padding:20px;}
+  .settings-overlay.open{opacity:1;visibility:visible;}
+  .settings-panel{width:min(440px,100%);max-height:90vh;overflow-y:auto;background:var(--paper-2);
+    border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vh,30px);box-shadow:0 24px 60px rgba(20,24,32,.25);
+    transform:translateY(10px);transition:transform .25s ease;}
+  .settings-overlay.open .settings-panel{transform:translateY(0);}
+  .settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .settings-head h2{font-family:'Noto Serif Thai',serif;font-size:clamp(17px,2.2vh,21px);font-weight:600;margin:0;color:var(--ink);}
+  .settings-close{width:32px;height:32px;border-radius:50%;border:1.2px solid var(--line);background:transparent;
+    color:var(--ink-soft);cursor:pointer;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;}
+  .settings-close:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .settings-row{margin-bottom:16px;}
+  .settings-label{display:block;font-size:13px;color:var(--ink-soft);font-weight:500;margin-bottom:7px;}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .toggle-row span:first-child{font-size:14.5px;color:var(--ink);font-weight:500;}
+  .toggle-row input[type="checkbox"]{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;}
+  .text-input{width:100%;font-family:inherit;font-size:14px;color:var(--ink);background:var(--paper);
+    border:1.2px solid var(--line);border-radius:10px;padding:.65em .85em;}
+  .text-input:focus{outline:none;border-color:var(--accent-soft);}
+  .num-input{width:120px;}
+  .file-btn{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--ink);
+    background:var(--paper);border:1.2px solid var(--line);border-radius:10px;padding:.6em 1em;cursor:pointer;}
+  .file-btn:hover{border-color:var(--accent-soft);}
+  .settings-section-title{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;
+    color:var(--accent-text);margin:0 0 14px;}
+  .settings-divider{border:none;border-top:1px solid var(--line);margin:22px 0 18px;}
+  select.text-input{appearance:none;-webkit-appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C6573' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right .8em center;background-size:14px;padding-right:2.2em;}
+  .custom-list{display:flex;flex-direction:column;gap:0;margin-top:6px;}
+  .custom-list-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);}
+  .custom-list-item img{width:60px;height:38px;object-fit:cover;border-radius:6px;flex-shrink:0;border:1px solid var(--line);}
+  .custom-list-info{flex:1;min-width:0;font-size:12.5px;color:var(--ink-soft);line-height:1.4;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .custom-list-remove{flex-shrink:0;font-size:12px;font-weight:600;color:var(--ink-soft);
+    background:transparent;border:1.2px solid var(--line);border-radius:999px;padding:.4em .9em;cursor:pointer;}
+  .custom-list-remove:hover{border-color:var(--ink);color:var(--ink);}
+  .custom-list-empty{font-size:12.5px;color:var(--ink-soft);padding:8px 0;}
+
+  .slide-link-btn{position:absolute;display:inline-flex;align-items:center;gap:8px;
+    background:rgba(245,243,236,.92);color:var(--ink);border:1.4px solid var(--ink);
+    border-radius:999px;padding:.65em 1.3em;font-size:14px;font-weight:600;text-decoration:none;
+    backdrop-filter:blur(6px);transition:background .2s,color .2s,transform .2s;z-index:2;}
+  .slide-link-btn:hover{background:var(--ink);color:var(--paper);transform:translateY(-2px);}
+  .slide-link-btn svg{width:14px;height:14px;flex-shrink:0;}
+  .corner-tl{top:clamp(78px,12vh,114px);left:clamp(18px,3.5vw,40px);}
+  .corner-tr{top:clamp(78px,12vh,114px);right:clamp(18px,3.5vw,40px);}
+  .corner-bl{bottom:clamp(78px,12vh,114px);left:clamp(18px,3.5vw,40px);}
+  .corner-br{bottom:clamp(78px,12vh,114px);right:clamp(18px,3.5vw,40px);}
+  .logo-preview-row{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+  .logo-preview{width:56px;height:56px;border-radius:50%;flex-shrink:0;overflow:hidden;
+    border:1.2px dashed var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;}
+  .logo-preview img{width:100%;height:100%;object-fit:cover;}
+  .logo-preview-empty{font-family:'Noto Serif Thai',serif;font-size:13px;color:var(--ink-soft);}
+  .btn-small{padding:.5em 1em;font-size:12.5px;}
+  .brand-mark{overflow:hidden;}
+  .brand-mark img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+  .settings-hint{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+  .settings-preview{margin-bottom:18px;height:130px;border-radius:12px;border:1.2px dashed var(--line);
+    background:var(--paper);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .settings-preview img{width:100%;height:100%;object-fit:cover;}
+  .preview-empty{font-size:13px;color:var(--ink-soft);}
+  .settings-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px;}
+  .btn-ghost,.btn-solid{font-size:13.5px;font-weight:600;border-radius:999px;padding:.65em 1.3em;cursor:pointer;
+    border:1.4px solid var(--ink);transition:background .2s,color .2s;}
+  .btn-ghost{background:transparent;color:var(--ink);}
+  .btn-ghost:hover{background:var(--line);}
+  .btn-solid{background:var(--ink);color:var(--paper);}
+  .btn-solid:hover{background:var(--accent-text);border-color:var(--accent-text);}
+
+  /* ---------- welcome banner slide ---------- */
+  .banner-slide{position:fixed;inset:0;overflow:hidden;opacity:0;transition:opacity .8s ease;}
+  .slide.enter .banner-slide{opacity:1;}
+  .banner-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .banner-sheen{position:absolute;inset:-15%;pointer-events:none;mix-blend-mode:overlay;
+    background:linear-gradient(115deg, transparent 38%, rgba(255,238,196,.85) 50%, transparent 62%);
+    background-size:320% 320%;background-repeat:no-repeat;background-position:-60% 60%;
+    animation:sheenSweep 8s ease-in-out infinite;}
+  @keyframes sheenSweep{
+    0%{ background-position:-60% 60%; opacity:0; }
+    6%{ opacity:1; }
+    38%{ background-position:160% 40%; opacity:1; }
+    46%{ opacity:0; }
+    100%{ background-position:160% 40%; opacity:0; }
+  }
+  .banner-fireflies{position:absolute;inset:0;pointer-events:none;}
+  .firefly{position:absolute;border-radius:50%;
+    background:radial-gradient(circle, #FFFBEF 0%, #FFE9B0 35%, rgba(255,221,140,.6) 60%, transparent 78%);
+    box-shadow:0 0 18px 5px rgba(255,221,140,.65);
+    animation:fireflyFloat var(--dur) ease-in-out infinite, fireflyFlicker var(--fdur) ease-in-out infinite;}
+  @keyframes fireflyFloat{
+    0%{transform:translate(0,0) scale(1);}
+    25%{transform:translate(var(--dx1),var(--dy1)) scale(1.12);}
+    50%{transform:translate(var(--dx2),var(--dy2)) scale(.92);}
+    75%{transform:translate(var(--dx3),var(--dy3)) scale(1.08);}
+    100%{transform:translate(0,0) scale(1);}
+  }
+  @keyframes fireflyFlicker{0%{opacity:.2;}45%{opacity:1;}60%{opacity:1;}100%{opacity:.2;}}
+
+  @media (prefers-reduced-motion: reduce){
+    .ambient::before,.ambient::after,.icon-ring::before,.icon-ring::after,.icon-float,.pill::before,.firefly,.banner-sheen{animation:none !important;}
+    .icon-box, .text-stage > *, .intro > *, .banner-slide{transition-duration:.01s !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" id="brandMark">คิด</span>
+      <span class="brand-text">Thinking School <span class="sep">·</span> เครื่องมือสอนคิด 10 เครื่องมือ</span>
+    </div>
+    <div class="topbar-right">
+      <div class="counter" id="counter">00 / 10</div>
+      <button class="ctrl-btn" id="gearBtn" aria-label="ตั้งค่าการแสดงผล">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1.04 1.56V20a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.04-1.56 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.34-1.87 1.7 1.7 0 00-1.56-1.04H4a2 2 0 110-4h.1a1.7 1.7 0 001.56-1.04 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34h0A1.7 1.7 0 0011.06 4H11a2 2 0 014 0v.1a1.7 1.7 0 001.04 1.56h0a1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87v0a1.7 1.7 0 001.56 1.04H20a2 2 0 110 4h-.1a1.7 1.7 0 00-1.56 1.04v0z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main class="stagewrap">
+    <div class="slide" id="slide" role="region" aria-live="polite" aria-label="เนื้อหาเครื่องมือสอนคิด"></div>
+  </main>
+
+  <nav class="controls" aria-label="ควบคุมสไลด์">
+    <button class="ctrl-btn" id="prevBtn" aria-label="สไลด์ก่อนหน้า">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div class="dots" id="dots"></div>
+
+    <button class="ctrl-btn" id="nextBtn" aria-label="สไลด์ถัดไป">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div class="right-controls">
+      <button class="ctrl-btn" id="playBtn" aria-label="เล่นอัตโนมัติ">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 5l13 7-13 7V5z" fill="currentColor"/></svg>
+      </button>
+      <button class="ctrl-btn" id="fsBtn" aria-label="แสดงผลเต็มจอ">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M9 4H5a1 1 0 00-1 1v4M15 4h4a1 1 0 011 1v4M9 20H5a1 1 0 01-1-1v-4M15 20h4a1 1 0 001-1v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="settings-overlay" id="settingsOverlay" aria-hidden="true">
+    <div class="settings-panel" role="dialog" aria-modal="true" aria-label="ตั้งค่าการแสดงผล">
+      <div class="settings-head">
+        <h2>ตั้งค่าการแสดงผล</h2>
+        <button class="settings-close" id="settingsClose" type="button" aria-label="ปิดหน้าตั้งค่า">×</button>
+      </div>
+
+      <p class="settings-section-title">โลโก้ระบบ (แสดงในวงกลมซ้ายบน)</p>
+
+      <div class="settings-row">
+        <span class="settings-label">อัปโหลดโลโก้จากเครื่อง</span>
+        <label class="file-btn">เลือกไฟล์โลโก้<input type="file" id="logoFile" accept="image/*" hidden></label>
+      </div>
+
+      <div class="settings-row">
+        <span class="settings-label">หรือวางลิงก์โลโก้ (URL)</span>
+        <input type="text" id="logoUrl" class="text-input" placeholder="https://example.com/logo.png">
+      </div>
+
+      <div class="logo-preview-row">
+        <div class="logo-preview" id="logoPreview"><span class="logo-preview-empty">คิด</span></div>
+        <button class="btn-ghost btn-small" id="logoRemove" type="button">ลบโลโก้</button>
+      </div>
+
+      <hr class="settings-divider">
+
+      <p class="settings-section-title">ภาพต้อนรับคณะกรรมการ (แสดงเต็มจอก่อนสไลด์แรก)</p>
+
+      <div class="settings-row toggle-row">
+        <span>เปิดใช้สไลด์ต้อนรับ</span>
+        <input type="checkbox" id="bannerEnable">
+      </div>
+
+      <div class="settings-row">
+        <span class="settings-label">อัปโหลดภาพจากเครื่อง</span>
+        <label class="file-btn">เลือกไฟล์ภาพ<input type="file" id="bannerFile" accept="image/*" hidden></label>
+      </div>
+
+      <div class="settings-row">
+        <span class="settings-label">หรือวางลิงก์ภาพ (URL)</span>
+        <input type="text" id="bannerUrl" class="text-input" placeholder="https://example.com/image.jpg">
+      </div>
+
+      <div class="settings-row">
+        <span class="settings-label">ระยะเวลาแสดง เมื่อเล่นอัตโนมัติ (วินาที)</span>
+        <input type="number" id="bannerDuration" class="text-input num-input" min="3" max="60" value="6">
+        <p class="settings-hint">ในโหมดเลื่อนเองสามารถกดปุ่มถัดไปเพื่อออกจากสไลด์นี้ได้ทุกเมื่อ</p>
+      </div>
+
+      <div class="settings-preview" id="bannerPreview"><span class="preview-empty">ยังไม่มีภาพ</span></div>
+
+      <div class="settings-actions">
+        <button class="btn-ghost" id="bannerRemove" type="button">ลบภาพต้อนรับ</button>
+        <button class="btn-solid" id="bannerApply" type="button">บันทึกและใช้งาน</button>
+      </div>
+
+      <hr class="settings-divider">
+
+      <p class="settings-section-title">เพิ่มสไลด์ของคุณเอง</p>
+
+      <div class="settings-row">
+        <span class="settings-label">อัปโหลดภาพจากเครื่อง</span>
+        <label class="file-btn">เลือกไฟล์ภาพ<input type="file" id="customFile" accept="image/*" hidden></label>
+      </div>
+
+      <div class="settings-row">
+        <span class="settings-label">หรือวางลิงก์ภาพ (URL)</span>
+        <input type="text" id="customUrl" class="text-input" placeholder="https://example.com/image.jpg">
+      </div>
+
+      <div class="settings-preview" id="customPreview"><span class="preview-empty">ยังไม่มีภาพ</span></div>
+
+      <div class="settings-row">
+        <span class="settings-label">ปุ่มกดฝังลิงก์บนภาพ (ไม่กรอกหากไม่ต้องการ)</span>
+        <input type="text" id="customLinkLabel" class="text-input" placeholder="ข้อความปุ่ม เช่น ดูเพิ่มเติม" style="margin-bottom:8px;">
+        <input type="text" id="customLinkUrl" class="text-input" placeholder="https://example.com" style="margin-bottom:8px;">
+        <select id="customLinkCorner" class="text-input">
+          <option value="br">มุมขวาล่าง</option>
+          <option value="bl">มุมซ้ายล่าง</option>
+          <option value="tr">มุมขวาบน</option>
+          <option value="tl">มุมซ้ายบน</option>
+        </select>
+      </div>
+
+      <div class="settings-actions" style="justify-content:flex-start;">
+        <button class="btn-ghost" id="customAddBefore" type="button">+ เพิ่มก่อนสไลด์นี้</button>
+        <button class="btn-solid" id="customAddAfter" type="button">+ เพิ่มหลังสไลด์นี้</button>
+      </div>
+
+      <div class="custom-list" id="customList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var C = { ink:'#1C2330', inkSoft:'#5C6573', accent:'#A8753E', paper:'#F5F3EC' };
+
+  function buildHatsIcon(){
+    var colors = ['#F7F5EE','#D9B26B','#B0584F','#2E2E2E','#6E8B6E','#4F6F8F'];
+    var cx=50, cy=50, R=30, hats='';
+    for(var i=0;i<6;i++){
+      var angle = (-90 + i*60) * Math.PI/180;
+      var x = cx + R*Math.cos(angle);
+      var y = cy + R*Math.sin(angle);
+      hats += '<g><rect x="'+(x-8)+'" y="'+(y-9)+'" width="16" height="11" rx="5" fill="'+colors[i]+'" stroke="'+C.ink+'" stroke-width="1.6"/>'+
+              '<line x1="'+(x-11)+'" y1="'+(y+2.5)+'" x2="'+(x+11)+'" y2="'+(y+2.5)+'" stroke="'+C.ink+'" stroke-width="2" stroke-linecap="round"/></g>';
+    }
+    return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'+hats+'</svg>';
+  }
+
+  var ICONS = {
+    mindmap:
+      '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">'+
+      '<line x1="50" y1="50" x2="78" y2="30" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<line x1="50" y1="50" x2="22" y2="30" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<line x1="50" y1="50" x2="78" y2="72" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<line x1="50" y1="50" x2="22" y2="72" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<line x1="78" y1="30" x2="92" y2="18" stroke="'+C.ink+'" stroke-width="2"/>'+
+      '<line x1="78" y1="30" x2="92" y2="40" stroke="'+C.ink+'" stroke-width="2"/>'+
+      '<line x1="22" y1="30" x2="8" y2="18" stroke="'+C.ink+'" stroke-width="2"/>'+
+      '<line x1="22" y1="72" x2="8" y2="84" stroke="'+C.ink+'" stroke-width="2"/>'+
+      '<circle cx="92" cy="18" r="3" fill="'+C.paper+'" stroke="'+C.ink+'" stroke-width="2"/>'+
+      '<circle cx="92" cy="40" r="3" fill="'+C.paper+'" stroke="'+C.ink+'" stroke-width="2"/>'+
+      '<circle cx="8" cy="18" r="3" fill="'+C.paper+'" stroke="'+C.ink+'" stroke-width="2"/>'+
+      '<circle cx="8" cy="84" r="3" fill="'+C.paper+'" stroke="'+C.ink+'" stroke-width="2"/>'+
+      '<circle cx="78" cy="30" r="6" fill="'+C.paper+'" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<circle cx="22" cy="30" r="6" fill="'+C.paper+'" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<circle cx="78" cy="72" r="6" fill="'+C.paper+'" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<circle cx="22" cy="72" r="6" fill="'+C.paper+'" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<circle cx="50" cy="50" r="9" fill="'+C.accent+'"/></svg>',
+
+    diagram:
+      '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect x="18" y="18" width="30" height="20" rx="4" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<circle cx="74" cy="32" r="13" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<rect x="26" y="64" width="24" height="24" rx="3" transform="rotate(8 38 76)" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<line x1="46" y1="30" x2="63" y2="31" stroke="'+C.ink+'" stroke-width="2"/>'+
+      '<line x1="68" y1="43" x2="44" y2="66" stroke="'+C.ink+'" stroke-width="2"/>'+
+      '<circle cx="46" cy="30" r="3" fill="'+C.accent+'"/>'+
+      '<circle cx="63" cy="31" r="3" fill="'+C.accent+'"/></svg>',
+
+    opv:
+      '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">'+
+      '<path d="M13 42 Q40 22 67 42 Q40 62 13 42 Z" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<circle cx="40" cy="42" r="6" fill="'+C.accent+'"/>'+
+      '<path d="M33 60 Q60 40 87 60 Q60 80 33 60 Z" stroke="'+C.inkSoft+'" stroke-width="2.4"/>'+
+      '<circle cx="60" cy="60" r="6" fill="'+C.paper+'" stroke="'+C.inkSoft+'" stroke-width="2.2"/></svg>',
+
+    caf:
+      '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">'+
+      '<circle cx="50" cy="50" r="27" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<line x1="77" y1="50" x2="87" y2="50" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<line x1="69.1" y1="69.1" x2="76.2" y2="76.2" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<line x1="50" y1="77" x2="50" y2="87" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<line x1="30.9" y1="69.1" x2="23.8" y2="76.2" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<line x1="23" y1="50" x2="13" y2="50" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<line x1="30.9" y1="30.9" x2="23.8" y2="23.8" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<line x1="50" y1="23" x2="50" y2="13" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<line x1="69.1" y1="30.9" x2="76.2" y2="23.8" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<circle cx="50" cy="50" r="7" fill="'+C.accent+'"/></svg>',
+
+    kwl:
+      '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect x="14" y="25" width="18" height="50" rx="4" fill="'+C.accent+'"/>'+
+      '<rect x="41" y="25" width="18" height="50" rx="4" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<rect x="68" y="25" width="18" height="50" rx="4" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<g stroke="'+C.ink+'" stroke-width="2" stroke-linecap="round">'+
+      '<line x1="50" y1="44" x2="50" y2="56"/><line x1="44" y1="50" x2="56" y2="50"/>'+
+      '<line x1="45.5" y1="45.5" x2="54.5" y2="54.5"/><line x1="54.5" y1="45.5" x2="45.5" y2="54.5"/></g>'+
+      '<path d="M71 50 L76 56 L86 42" stroke="'+C.ink+'" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+
+    pmi:
+      '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">'+
+      '<circle cx="22" cy="50" r="16" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<line x1="22" y1="42" x2="22" y2="58" stroke="'+C.accent+'" stroke-width="2.6" stroke-linecap="round"/>'+
+      '<line x1="14" y1="50" x2="30" y2="50" stroke="'+C.accent+'" stroke-width="2.6" stroke-linecap="round"/>'+
+      '<circle cx="50" cy="50" r="16" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<line x1="42" y1="50" x2="58" y2="50" stroke="'+C.accent+'" stroke-width="2.6" stroke-linecap="round"/>'+
+      '<circle cx="78" cy="50" r="16" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<path d="M78 40 L81 47 L89 47 L82.5 52 L85 60 L78 55 L71 60 L73.5 52 L67 47 L75 47 Z" fill="'+C.accent+'"/></svg>',
+
+    ranking:
+      '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect x="16" y="58" width="16" height="24" rx="2" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<rect x="42" y="44" width="16" height="38" rx="2" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<rect x="68" y="28" width="16" height="54" rx="2" fill="'+C.accent+'"/>'+
+      '<path d="M76 14 L86 20 L76 26 Z" fill="'+C.ink+'"/>'+
+      '<line x1="76" y1="14" x2="76" y2="28" stroke="'+C.ink+'" stroke-width="2"/></svg>',
+
+    compare:
+      '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">'+
+      '<circle cx="38" cy="50" r="26" stroke="'+C.ink+'" stroke-width="2.2"/>'+
+      '<circle cx="62" cy="50" r="26" stroke="'+C.inkSoft+'" stroke-width="2.2"/>'+
+      '<circle cx="50" cy="50" r="6" fill="'+C.accent+'"/></svg>',
+
+    cause:
+      '<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect x="8" y="36" width="30" height="28" rx="4" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<rect x="62" y="36" width="30" height="28" rx="4" stroke="'+C.accent+'" stroke-width="2.4"/>'+
+      '<line x1="40" y1="50" x2="58" y2="50" stroke="'+C.ink+'" stroke-width="2.4"/>'+
+      '<path d="M52 43 L60 50 L52 57" stroke="'+C.ink+'" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+
+    hats: buildHatsIcon()
+  };
+
+  var BASE_SLIDES = [
+    { id:'intro', type:'intro',
+      eyebrow:'นวัตกรรมโรงเรียนสอนคิด · Thinking School',
+      title:'10 เครื่องมือสอนคิด',
+      sub:'Thinking Tools for Thinking School',
+      desc:'ชุดเครื่องมือพัฒนาทักษะการคิดของผู้เรียน ภายใต้แนวทางโรงเรียนสอนคิด (Thinking School) ตามพระราชบัญญัติพื้นที่นวัตกรรมการศึกษา พ.ศ. 2562 ใช้ประกอบการจัดการเรียนรู้เพื่อพัฒนากระบวนการคิดของผู้เรียนอย่างเป็นระบบ'
+    },
+    { id:'tool-1', type:'tool', n:1, icon:ICONS.mindmap, nameTh:'Mind Mapping', nameEn:'ผังมโนทัศน์',
+      desc:'ใช้สรุปเนื้อหาที่เรียนในแต่ละคาบเรียน โดยกำหนดแกนกลางเป็นหัวเรื่องหลัก แตกกิ่งก้านเพื่อจัดหมวดหมู่ประเด็นสำคัญ และแตกกิ่งย่อยเพื่อให้รายละเอียดเพิ่มเติม ช่วยให้ผู้เรียนมองเห็นโครงสร้างความรู้ของตนเองอย่างเป็นระบบและนำกลับมาทบทวนได้ในภายหลัง',
+      process:'คิดเชิงมโนทัศน์' },
+    { id:'tool-2', type:'tool', n:2, icon:ICONS.diagram, nameTh:'Diagram', nameEn:'แผนภาพ',
+      desc:'ผู้เรียนออกแบบแผนภาพได้อย่างเสรีด้วยภาพ กล่อง เส้น หรือวงกลม โดยไม่มีรูปแบบตายตัว เครื่องมือนี้มีความยืดหยุ่นสูง เหมาะสำหรับแสดงความสัมพันธ์ของเนื้อหาที่ซับซ้อนซึ่งไม่อาจจัดเข้ารูปแบบสำเร็จรูปได้',
+      process:'คิดเชิงมโนทัศน์' },
+    { id:'tool-3', type:'tool', n:3, icon:ICONS.opv, nameTh:'OPV', nameEn:'มุมมองของผู้อื่น (Other People’s Views)',
+      desc:'ตั้งคำถามว่าใครมีส่วนเกี่ยวข้องกับประเด็นนั้นบ้าง และผู้เกี่ยวข้องแต่ละฝ่ายคิดหรือรู้สึกอย่างไร เพื่อฝึกผู้เรียนคิดและรู้สึกอย่างผู้อื่นโดยยังไม่สรุปผล เป็นพื้นฐานของการคิดรอบด้านก่อนตัดสินใจร่วมกับผู้อื่น',
+      process:'คิดบูรณาการ' },
+    { id:'tool-4', type:'tool', n:4, icon:ICONS.caf, nameTh:'CAF', nameEn:'พิจารณาปัจจัยทั้งหมด (Consider All Factors)',
+      desc:'ก่อนตัดสินใจหรือวางแผนสิ่งใด ผู้เรียนพิจารณาปัจจัยที่เกี่ยวข้องอย่างครอบคลุมถึง 18 ด้าน อาทิ เศรษฐกิจ สิ่งแวดล้อม เทคโนโลยี กฎหมาย และจริยธรรม เพื่อให้การคาดการณ์อนาคตและการตัดสินใจมีความรอบคอบยิ่งขึ้น',
+      process:'คิดอนาคต' },
+    { id:'tool-5', type:'tool', n:5, icon:ICONS.kwl, nameTh:'KWL', nameEn:'Know – Want – Learned',
+      desc:'ผู้เรียนระบุสิ่งที่รู้แล้วเกี่ยวกับหัวเรื่อง สิ่งที่ต้องการศึกษาเพิ่มเติม และสิ่งที่ได้เรียนรู้จริงหลังจบบทเรียน ช่วยเชื่อมโยงความรู้เดิมกับความรู้ใหม่ และพัฒนาทักษะการวิเคราะห์และสังเคราะห์ความรู้อย่างเป็นระบบ',
+      process:'คิดสังเคราะห์' },
+    { id:'tool-6', type:'tool', n:6, icon:ICONS.pmi, nameTh:'PMI', nameEn:'Plus – Minus – Interest',
+      desc:'ผู้เรียนพิจารณาประเด็นหนึ่งจากสามมุมมอง ได้แก่ ข้อดี (Plus) ข้อเสีย (Minus) และประเด็นที่น่าสนใจหรือข้อเสนอแนะเพิ่มเติม (Interest) ช่วยให้การวิเคราะห์มีความรอบคอบ สมดุล และไม่ด่วนตัดสินใจจากมุมมองเดียว',
+      process:'คิดวิเคราะห์ · คิดวิพากษ์ · คิดแก้ปัญหา' },
+    { id:'tool-7', type:'tool', n:7, icon:ICONS.ranking, nameTh:'Ranking', nameEn:'การจัดอันดับ',
+      desc:'ผู้เรียนเลือกเนื้อหาที่ตนคุ้นเคย กำหนดเกณฑ์การพิจารณาที่ชัดเจน แล้วศึกษาและวิเคราะห์ข้อมูลตามเกณฑ์นั้นเพื่อจัดลำดับความสำคัญอย่างมีหลักการ ฝึกการตัดสินใจอย่างมีเหตุผลและมีเกณฑ์รองรับ',
+      process:'คิดเชิงกลยุทธ์' },
+    { id:'tool-8', type:'tool', n:8, icon:ICONS.compare, nameTh:'Compare & Contrast', nameEn:'การเปรียบเทียบ',
+      desc:'นำเสนอผลการเปรียบเทียบผ่านแผนภาพเวนน์หรือตาราง โดยแบ่งเป็นส่วนของความเหมือน (Compare) และความแตกต่าง (Contrast) อย่างเป็นระบบ ช่วยให้มองเห็นความสัมพันธ์และความแตกต่างของสิ่งที่ศึกษาได้อย่างชัดเจน',
+      process:'คิดเปรียบเทียบ' },
+    { id:'tool-9', type:'tool', n:9, icon:ICONS.cause, nameTh:'Cause and Effect', nameEn:'เหตุและผล',
+      desc:'ผู้เรียนฝึกเชื่อมโยงเหตุการณ์อย่างเป็นเหตุเป็นผล โดยระบุสาเหตุและวิเคราะห์ผลลัพธ์ที่เกิดขึ้นตามมาอย่างเป็นระบบ พัฒนาการคิดอย่างมีวิจารณญาณและสนับสนุนการตัดสินใจที่รอบคอบมากขึ้น',
+      process:'คิดอย่างมีวิจารณญาณ' },
+    { id:'tool-10', type:'tool', n:10, icon:ICONS.hats, nameTh:'Six Thinking Hats', nameEn:'หมวกคิด 6 ใบ',
+      desc:'หมวกสีขาวแทนข้อมูลและข้อเท็จจริง สีเหลืองแทนประโยชน์และข้อดี สีดำแทนข้อควรระวัง สีเขียวแทนความคิดสร้างสรรค์ สีแดงแทนความรู้สึก และสีน้ำเงินแทนการจัดการความคิดและสรุปผล ช่วยให้มองประเด็นเดียวกันได้ครบทุกมิติ',
+      process:'คิดบูรณาการ · คิดสร้างสรรค์ · คิดเชิงกลยุทธ์' }
+  ];
+
+  var bannerState = { enabled:false, src:null, duration:6 };
+  var previewSrc = null;
+  var logoState = { src:null };
+  var logoPreviewSrc = null;
+
+  var BASE_SLIDES_BY_ID = {};
+  BASE_SLIDES.forEach(function(s){ BASE_SLIDES_BY_ID[s.id] = s; });
+  var DECK_ORDER = BASE_SLIDES.map(function(s){ return s.id; });
+  var customSlidesMap = {};
+  var customSeq = 0;
+  var customPreviewSrc = null;
+
+  var SLIDES = BASE_SLIDES.slice();
+
+  var slideEl = document.getElementById('slide');
+  var counterEl = document.getElementById('counter');
+  var dotsEl = document.getElementById('dots');
+  var progressFill = document.getElementById('progressFill');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var playBtn = document.getElementById('playBtn');
+  var fsBtn = document.getElementById('fsBtn');
+  var appEl = document.getElementById('app');
+  var brandMark = document.getElementById('brandMark');
+  var gearBtn = document.getElementById('gearBtn');
+  var settingsOverlay = document.getElementById('settingsOverlay');
+  var settingsClose = document.getElementById('settingsClose');
+  var logoFile = document.getElementById('logoFile');
+  var logoUrl = document.getElementById('logoUrl');
+  var logoPreview = document.getElementById('logoPreview');
+  var logoRemove = document.getElementById('logoRemove');
+  var bannerEnable = document.getElementById('bannerEnable');
+  var bannerFile = document.getElementById('bannerFile');
+  var bannerUrl = document.getElementById('bannerUrl');
+  var bannerDuration = document.getElementById('bannerDuration');
+  var bannerPreview = document.getElementById('bannerPreview');
+  var bannerRemove = document.getElementById('bannerRemove');
+  var bannerApply = document.getElementById('bannerApply');
+  var customFile = document.getElementById('customFile');
+  var customUrl = document.getElementById('customUrl');
+  var customPreview = document.getElementById('customPreview');
+  var customLinkLabel = document.getElementById('customLinkLabel');
+  var customLinkUrl = document.getElementById('customLinkUrl');
+  var customLinkCorner = document.getElementById('customLinkCorner');
+  var customAddBefore = document.getElementById('customAddBefore');
+  var customAddAfter = document.getElementById('customAddAfter');
+  var customList = document.getElementById('customList');
+
+  var PLAY_ICON = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 5l13 7-13 7V5z" fill="currentColor"/></svg>';
+  var PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>';
+
+  var current = 0;
+  var transitioning = false;
+  var isPlaying = false;
+  var autoTimer = null;
+  var SLIDE_DURATION = 6000;
+
+  function pad(n){ return n < 10 ? '0'+n : ''+n; }
+
+  function rnd(a,b){ return (a + Math.random()*(b-a)).toFixed(1); }
+
+  function createFireflies(count){
+    var html = '';
+    for(var i=0;i<count;i++){
+      var left = rnd(2,98);
+      var top = rnd(4,92);
+      var size = rnd(6,15);
+      var dur = rnd(8,15);
+      var fdur = rnd(2.5,5);
+      var delay = (-(Math.random()*parseFloat(dur))).toFixed(1);
+      var dx1=rnd(-65,65), dy1=rnd(-55,-15), dx2=rnd(-75,75), dy2=rnd(-60,60), dx3=rnd(-65,65), dy3=rnd(15,55);
+      html += '<span class="firefly" style="left:'+left+'%;top:'+top+'%;width:'+size+'px;height:'+size+'px;'+
+        'animation-delay:'+delay+'s,'+delay+'s;'+
+        '--dur:'+dur+'s;--fdur:'+fdur+'s;--dx1:'+dx1+'px;--dy1:'+dy1+'px;--dx2:'+dx2+'px;--dy2:'+dy2+'px;--dx3:'+dx3+'px;--dy3:'+dy3+'px;"></span>';
+    }
+    return html;
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function buildSlideHTML(s){
+    if(s.type === 'banner'){
+      return '<div class="slide-inner banner-slide">'+
+        '<img class="banner-img" src="'+s.src+'" alt="ภาพต้อนรับคณะกรรมการ">'+
+        '<div class="banner-sheen"></div>'+
+        '<div class="banner-fireflies">'+createFireflies(16)+'</div>'+
+        '</div>';
+    }
+    if(s.type === 'custom'){
+      var linkHtml = '';
+      if(s.link && s.link.label && s.link.url){
+        linkHtml = '<a class="slide-link-btn corner-'+(s.link.corner||'br')+'" href="'+esc(s.link.url)+'" target="_blank" rel="noopener noreferrer">'+
+          '<span>'+esc(s.link.label)+'</span>'+
+          '<svg viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
+      }
+      return '<div class="slide-inner banner-slide custom-slide">'+
+        '<img class="banner-img" src="'+s.src+'" alt="สไลด์เพิ่มเติม">'+
+        linkHtml+
+        '</div>';
+    }
+    if(s.type === 'intro'){
+      return '<div class="slide-inner intro">'+
+        '<p class="eyebrow">'+s.eyebrow+'</p>'+
+        '<h1 class="title-th big">'+s.title+'</h1>'+
+        '<p class="title-en">'+s.sub+'</p>'+
+        '<p class="desc center">'+s.desc+'</p>'+
+        '</div>';
+    }
+    return '<div class="slide-inner">'+
+      '<div class="icon-stage"><div class="icon-ring"></div><div class="icon-box"><div class="icon-float">'+s.icon+'</div></div></div>'+
+      '<div class="text-stage">'+
+      '<p class="eyebrow">เครื่องมือที่ '+pad(s.n)+' จาก 10</p>'+
+      '<h1 class="title-th">'+s.nameTh+'</h1>'+
+      '<p class="title-en">'+s.nameEn+'</p>'+
+      '<p class="desc">'+s.desc+'</p>'+
+      '<div class="pill">'+s.process+'</div>'+
+      '</div></div>';
+  }
+
+  function updateChrome(){
+    var s = SLIDES[current];
+    counterEl.textContent = s.type === 'intro' ? 'ภาพรวม' : (s.type === 'banner' ? 'ต้อนรับ' : (s.type === 'custom' ? 'เพิ่มเติม' : (pad(s.n)+' / 10')));
+    var children = dotsEl.children;
+    for(var i=0;i<children.length;i++){
+      children[i].classList.toggle('active', i === current);
+    }
+  }
+
+  function rebuildDots(){
+    dotsEl.innerHTML = '';
+    SLIDES.forEach(function(s, i){
+      var b = document.createElement('button');
+      b.className = 'dot-btn';
+      b.type = 'button';
+      b.setAttribute('aria-label', 'ไปที่สไลด์ '+(i+1));
+      b.addEventListener('click', function(){ goTo(i); });
+      dotsEl.appendChild(b);
+    });
+  }
+
+  function rebuildSlides(){
+    var ordered = DECK_ORDER.map(function(id){
+      return BASE_SLIDES_BY_ID[id] || customSlidesMap[id] || null;
+    }).filter(Boolean);
+    SLIDES = (bannerState.enabled && bannerState.src)
+      ? [{ id:'banner', type:'banner', src:bannerState.src, duration:(bannerState.duration||6)*1000 }].concat(ordered)
+      : ordered;
+    rebuildDots();
+  }
+
+  function stopProgress(){
+    progressFill.style.transition = 'none';
+    progressFill.style.width = '0%';
+  }
+
+  function startProgress(dur){
+    dur = dur || SLIDE_DURATION;
+    progressFill.style.transition = 'none';
+    progressFill.style.width = '0%';
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        progressFill.style.transition = 'width '+dur+'ms linear';
+        progressFill.style.width = '100%';
+      });
+    });
+  }
+
+  function scheduleAutoplay(){
+    clearTimeout(autoTimer);
+    if(!isPlaying) return;
+    var dur = (SLIDES[current] && SLIDES[current].duration) || SLIDE_DURATION;
+    startProgress(dur);
+    autoTimer = setTimeout(function(){ goTo(current+1); }, dur);
+  }
+
+  function goTo(index){
+    if(transitioning) return;
+    transitioning = true;
+    clearTimeout(autoTimer);
+    var total = SLIDES.length;
+    var newIndex = ((index % total) + total) % total;
+    slideEl.classList.remove('enter');
+    setTimeout(function(){
+      current = newIndex;
+      slideEl.innerHTML = buildSlideHTML(SLIDES[current]);
+      updateChrome();
+      void slideEl.offsetWidth;
+      requestAnimationFrame(function(){ slideEl.classList.add('enter'); });
+      transitioning = false;
+      if(isPlaying){ scheduleAutoplay(); } else { stopProgress(); }
+    }, 360);
+  }
+
+  function togglePlay(){
+    isPlaying = !isPlaying;
+    playBtn.innerHTML = isPlaying ? PAUSE_ICON : PLAY_ICON;
+    playBtn.setAttribute('aria-label', isPlaying ? 'หยุดชั่วคราว' : 'เล่นอัตโนมัติ');
+    if(isPlaying){ scheduleAutoplay(); } else { clearTimeout(autoTimer); stopProgress(); }
+  }
+
+  function toggleFullscreen(){
+    if(!document.fullscreenElement){
+      if(appEl.requestFullscreen){ appEl.requestFullscreen(); }
+    } else {
+      if(document.exitFullscreen){ document.exitFullscreen(); }
+    }
+  }
+
+  document.addEventListener('fullscreenchange', function(){
+    fsBtn.setAttribute('aria-label', document.fullscreenElement ? 'ออกจากเต็มจอ' : 'แสดงผลเต็มจอ');
+  });
+
+  var STORAGE_KEY = 'thinkingSchoolSettings_v1';
+
+  function saveSettings(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        logoSrc: logoState.src,
+        bannerEnabled: bannerState.enabled,
+        bannerSrc: bannerState.src,
+        bannerDuration: bannerState.duration,
+        deckOrder: DECK_ORDER,
+        customSlides: customSlidesMap
+      }));
+    }catch(e){
+      /* storage unavailable (privacy mode / sandboxed preview) or quota exceeded - settings simply stay in-memory */
+    }
+  }
+
+  function loadSettings(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      var data = JSON.parse(raw);
+      if(data.logoSrc){ logoState.src = data.logoSrc; }
+      if(data.bannerSrc){ bannerState.src = data.bannerSrc; }
+      if(typeof data.bannerEnabled === 'boolean'){ bannerState.enabled = data.bannerEnabled; }
+      if(data.bannerDuration){ bannerState.duration = data.bannerDuration; }
+      if(data.customSlides && typeof data.customSlides === 'object'){
+        customSlidesMap = data.customSlides;
+        var maxSeq = 0;
+        Object.keys(customSlidesMap).forEach(function(id){
+          var m = /^custom-(\d+)-/.exec(id);
+          if(m){ maxSeq = Math.max(maxSeq, parseInt(m[1], 10)); }
+        });
+        customSeq = maxSeq;
+      }
+      if(Array.isArray(data.deckOrder) && data.deckOrder.length){
+        DECK_ORDER = data.deckOrder.filter(function(id){
+          return !!BASE_SLIDES_BY_ID[id] || !!customSlidesMap[id];
+        });
+      }
+    }catch(e){
+      /* corrupted or inaccessible storage - ignore and keep defaults */
+    }
+  }
+
+  // load any saved settings, then build dots / apply logo accordingly
+  loadSettings();
+  rebuildSlides();
+  applyLogo();
+
+  function updatePreview(src){
+    if(src){
+      bannerPreview.innerHTML = '<img src="'+src+'" alt="ตัวอย่างภาพต้อนรับ">';
+    } else {
+      bannerPreview.innerHTML = '<span class="preview-empty">ยังไม่มีภาพ</span>';
+    }
+  }
+
+  function updateLogoPreview(src){
+    if(src){
+      logoPreview.innerHTML = '<img src="'+src+'" alt="ตัวอย่างโลโก้">';
+    } else {
+      logoPreview.innerHTML = '<span class="logo-preview-empty">คิด</span>';
+    }
+  }
+
+  function applyLogo(){
+    brandMark.innerHTML = logoState.src ? '<img src="'+logoState.src+'" alt="โลโก้ระบบ">' : 'คิด';
+  }
+
+  function updateCustomPreview(src){
+    if(src){
+      customPreview.innerHTML = '<img src="'+src+'" alt="ตัวอย่างสไลด์เพิ่มเติม">';
+    } else {
+      customPreview.innerHTML = '<span class="preview-empty">ยังไม่มีภาพ</span>';
+    }
+  }
+
+  function resetCustomForm(){
+    customPreviewSrc = null;
+    customFile.value = '';
+    customUrl.value = '';
+    customLinkLabel.value = '';
+    customLinkUrl.value = '';
+    customLinkCorner.value = 'br';
+    updateCustomPreview(null);
+  }
+
+  function cornerLabel(c){
+    return c === 'tl' ? 'ซ้ายบน' : c === 'tr' ? 'ขวาบน' : c === 'bl' ? 'ซ้ายล่าง' : 'ขวาล่าง';
+  }
+
+  function rebuildCustomList(){
+    var ids = DECK_ORDER.filter(function(id){ return !!customSlidesMap[id]; });
+    if(!ids.length){
+      customList.innerHTML = '<p class="custom-list-empty">ยังไม่มีสไลด์ที่เพิ่มเอง</p>';
+      return;
+    }
+    customList.innerHTML = ids.map(function(id){
+      var c = customSlidesMap[id];
+      var info = c.link && c.link.label ? ('ปุ่ม: '+esc(c.link.label)+' · มุม'+cornerLabel(c.link.corner)) : 'ไม่มีปุ่มลิงก์';
+      return '<div class="custom-list-item">'+
+        '<img src="'+c.src+'" alt="">'+
+        '<span class="custom-list-info">'+info+'</span>'+
+        '<button class="custom-list-remove" type="button" data-id="'+id+'">ลบ</button>'+
+        '</div>';
+    }).join('');
+    Array.prototype.forEach.call(customList.querySelectorAll('.custom-list-remove'), function(btn){
+      btn.addEventListener('click', function(){ removeCustomSlide(btn.getAttribute('data-id')); });
+    });
+  }
+
+  function removeCustomSlide(id){
+    delete customSlidesMap[id];
+    var idx = DECK_ORDER.indexOf(id);
+    if(idx > -1){ DECK_ORDER.splice(idx, 1); }
+    saveSettings();
+    rebuildSlides();
+    renderImmediate(current);
+    rebuildCustomList();
+  }
+
+  function addCustomSlide(mode){
+    if(!customPreviewSrc){
+      customPreview.innerHTML = '<span class="preview-empty">กรุณาอัปโหลดภาพหรือวางลิงก์ภาพก่อน</span>';
+      return;
+    }
+    var label = customLinkLabel.value.trim();
+    var url = customLinkUrl.value.trim();
+    var id = 'custom-'+(++customSeq)+'-'+Date.now();
+    customSlidesMap[id] = {
+      id:id, type:'custom', src:customPreviewSrc,
+      link:(label && url) ? { label:label, url:url, corner:customLinkCorner.value } : null
+    };
+
+    var anchorId = (SLIDES[current] && SLIDES[current].id) || null;
+    var anchorIdx = anchorId ? DECK_ORDER.indexOf(anchorId) : -1;
+    var insertAt;
+    if(anchorIdx === -1){
+      insertAt = (mode === 'before') ? 0 : DECK_ORDER.length;
+    } else {
+      insertAt = (mode === 'before') ? anchorIdx : anchorIdx + 1;
+    }
+    DECK_ORDER.splice(insertAt, 0, id);
+
+    saveSettings();
+    rebuildSlides();
+    var newIdx = SLIDES.findIndex(function(sl){ return sl.id === id; });
+    renderImmediate(newIdx > -1 ? newIdx : 0);
+    resetCustomForm();
+    rebuildCustomList();
+  }
+
+  function openSettings(){
+    previewSrc = bannerState.src;
+    bannerEnable.checked = bannerState.enabled;
+    bannerDuration.value = bannerState.duration;
+    bannerUrl.value = (bannerState.src && bannerState.src.indexOf('data:') !== 0) ? bannerState.src : '';
+    bannerFile.value = '';
+    updatePreview(previewSrc);
+
+    logoPreviewSrc = logoState.src;
+    logoUrl.value = (logoState.src && logoState.src.indexOf('data:') !== 0) ? logoState.src : '';
+    logoFile.value = '';
+    updateLogoPreview(logoPreviewSrc);
+
+    resetCustomForm();
+    rebuildCustomList();
+
+    settingsOverlay.classList.add('open');
+    settingsOverlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeSettings(){
+    settingsOverlay.classList.remove('open');
+    settingsOverlay.setAttribute('aria-hidden', 'true');
+  }
+
+  function renderImmediate(idx){
+    var total = SLIDES.length;
+    current = total ? (((idx % total) + total) % total) : 0;
+    transitioning = false;
+    clearTimeout(autoTimer);
+    slideEl.classList.remove('enter');
+    slideEl.innerHTML = SLIDES[current] ? buildSlideHTML(SLIDES[current]) : '';
+    updateChrome();
+    void slideEl.offsetWidth;
+    requestAnimationFrame(function(){ slideEl.classList.add('enter'); });
+    if(isPlaying){ scheduleAutoplay(); } else { stopProgress(); }
+  }
+
+  function applyBannerSettings(){
+    rebuildSlides();
+    renderImmediate(0);
+  }
+
+  gearBtn.addEventListener('click', openSettings);
+  settingsClose.addEventListener('click', closeSettings);
+  settingsOverlay.addEventListener('click', function(e){
+    if(e.target === settingsOverlay){ closeSettings(); }
+  });
+
+  bannerFile.addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      previewSrc = ev.target.result;
+      bannerUrl.value = '';
+      updatePreview(previewSrc);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  bannerUrl.addEventListener('change', function(e){
+    var val = e.target.value.trim();
+    if(val){
+      previewSrc = val;
+      bannerFile.value = '';
+      updatePreview(previewSrc);
+    }
+  });
+
+  logoFile.addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      logoPreviewSrc = ev.target.result;
+      logoUrl.value = '';
+      updateLogoPreview(logoPreviewSrc);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  logoUrl.addEventListener('change', function(e){
+    var val = e.target.value.trim();
+    if(val){
+      logoPreviewSrc = val;
+      logoFile.value = '';
+      updateLogoPreview(logoPreviewSrc);
+    }
+  });
+
+  logoRemove.addEventListener('click', function(){
+    logoPreviewSrc = null;
+    logoFile.value = '';
+    logoUrl.value = '';
+    updateLogoPreview(null);
+    logoState.src = null;
+    applyLogo();
+    saveSettings();
+  });
+
+  customFile.addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      customPreviewSrc = ev.target.result;
+      customUrl.value = '';
+      updateCustomPreview(customPreviewSrc);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  customUrl.addEventListener('change', function(e){
+    var val = e.target.value.trim();
+    if(val){
+      customPreviewSrc = val;
+      customFile.value = '';
+      updateCustomPreview(customPreviewSrc);
+    }
+  });
+
+  customAddBefore.addEventListener('click', function(){ addCustomSlide('before'); });
+  customAddAfter.addEventListener('click', function(){ addCustomSlide('after'); });
+
+  bannerApply.addEventListener('click', function(){
+    var wantsEnable = bannerEnable.checked;
+    var durVal = Math.min(60, Math.max(3, parseInt(bannerDuration.value, 10) || 6));
+    bannerDuration.value = durVal;
+    if(wantsEnable && !previewSrc){
+      bannerPreview.innerHTML = '<span class="preview-empty">กรุณาอัปโหลดภาพหรือวางลิงก์ภาพก่อนเปิดใช้งาน</span>';
+      return;
+    }
+    bannerState.enabled = wantsEnable;
+    bannerState.duration = durVal;
+    bannerState.src = previewSrc;
+
+    logoState.src = logoPreviewSrc;
+    applyLogo();
+
+    saveSettings();
+    applyBannerSettings();
+    closeSettings();
+  });
+
+  bannerRemove.addEventListener('click', function(){
+    previewSrc = null;
+    bannerFile.value = '';
+    bannerUrl.value = '';
+    bannerEnable.checked = false;
+    updatePreview(null);
+    bannerState.enabled = false;
+    bannerState.src = null;
+    saveSettings();
+    applyBannerSettings();
+  });
+
+  prevBtn.addEventListener('click', function(){ goTo(current-1); });
+  nextBtn.addEventListener('click', function(){ goTo(current+1); });
+  playBtn.addEventListener('click', togglePlay);
+  fsBtn.addEventListener('click', toggleFullscreen);
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ closeSettings(); return; }
+    if(settingsOverlay.classList.contains('open')) return;
+    if(e.key === 'ArrowRight'){ goTo(current+1); }
+    else if(e.key === 'ArrowLeft'){ goTo(current-1); }
+    else if(e.code === 'Space'){ e.preventDefault(); togglePlay(); }
+    else if(e.key && e.key.toLowerCase() === 'f'){ toggleFullscreen(); }
+  });
+
+  // initial render
+  slideEl.innerHTML = buildSlideHTML(SLIDES[0]);
+  updateChrome();
+  requestAnimationFrame(function(){ slideEl.classList.add('enter'); });
+})();
+</script>
+</body>
+</html>
